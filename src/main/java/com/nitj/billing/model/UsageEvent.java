@@ -2,6 +2,7 @@ package com.nitj.billing.model;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -15,8 +16,8 @@ public class UsageEvent {
     private Subscription subscription;
     @Column (nullable=false)
     private String metricName;
-    @Column(nullable = false)
-    private Double quantity;
+    @Column(nullable = false, precision = 12, scale = 4)
+    private BigDecimal quantity;
     @Column(nullable = false)
     private LocalDateTime timestamp;
 
@@ -49,11 +50,11 @@ public class UsageEvent {
         this.metricName = metricName;
     }
 
-    public Double getQuantity() {
+    public BigDecimal getQuantity() {
         return quantity;
     }
 
-    public void setQuantity(Double quantity) {
+    public void setQuantity(BigDecimal quantity) {
         this.quantity = quantity;
     }
 

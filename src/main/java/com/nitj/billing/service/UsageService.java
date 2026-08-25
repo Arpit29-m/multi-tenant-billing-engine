@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Service
@@ -18,7 +19,7 @@ public class UsageService {
     @Autowired
     private SubscriptionRepository subscriptionRepository;
     @Transactional
-    public UsageEvent recordUsage(Long tenantId, Long customerId, String metricName, Double quantity){
+    public UsageEvent recordUsage(Long tenantId, Long customerId, String metricName, BigDecimal quantity){
         Subscription activeSubscription = subscriptionRepository.findAll().stream()
                 .filter(sub -> sub.getTenant().getId().equals(tenantId) &&
                         sub.getCustomer().getId().equals(customerId) &&
@@ -33,7 +34,7 @@ public class UsageService {
 
         return usageEventRepository.save(event);
     }
-    public Double getUsageSum(Long subscriptionId, String metricName, LocalDateTime start, LocalDateTime end){
+    public BigDecimal getUsageSum(Long subscriptionId, String metricName, LocalDateTime start, LocalDateTime end){
         return usageEventRepository.getAccumulatedUsage(subscriptionId, metricName, start, end);
     }
 }

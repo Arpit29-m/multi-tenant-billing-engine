@@ -3,6 +3,7 @@ package com.nitj.billing.model;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,8 +15,8 @@ public class Plan {
     private Long id;
     @Column(nullable = false)
     private String planName;
-    @Column(nullable = false)
-    private Double price;
+    @Column(nullable = false,precision = 12,scale = 4)
+    private BigDecimal price;
     @Column(nullable = false)
     private String billingCycle;
     @Column(nullable = false)
@@ -37,8 +38,8 @@ public class Plan {
     public String getPlanName() { return planName; }
     public void setPlanName(String planName) { this.planName = planName; }
 
-    public Double getPrice() { return price; }
-    public void setPrice(Double price) { this.price = price; }
+    public BigDecimal getPrice() { return price; }
+    public void setPrice(BigDecimal price) { this.price = price; }
 
     public String getBillingCycle() { return billingCycle; }
     public void setBillingCycle(String billingCycle) { this.billingCycle = billingCycle; }

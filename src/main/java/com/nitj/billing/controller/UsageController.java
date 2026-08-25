@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+
 @CrossOrigin
 @RestController
 @RequestMapping("/api/tenants/{tenantId}/usage")
@@ -18,7 +20,7 @@ public class UsageController {
             @PathVariable Long tenantId,
             @RequestParam Long customerId,
             @RequestParam String metricName,
-            @RequestParam Double quantity) {
+            @RequestParam BigDecimal quantity) {
 
         UsageEvent recordedEvent = usageService.recordUsage(tenantId, customerId, metricName, quantity);
         return new ResponseEntity<>(recordedEvent, HttpStatus.CREATED);

@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -19,7 +20,7 @@ public class InvoiceController {
             @PathVariable Long tenantId,
             @RequestParam Long customerId,
             @RequestParam String description,
-            @RequestParam Double amount) {
+            @RequestParam BigDecimal amount) {
 
         Invoice customInvoice = invoiceService.generateInvoice(tenantId, customerId, description, amount);
         return new ResponseEntity<>(customInvoice, HttpStatus.CREATED);

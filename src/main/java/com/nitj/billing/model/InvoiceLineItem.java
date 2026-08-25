@@ -3,6 +3,8 @@ package com.nitj.billing.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "invoice_line_items")
 public class InvoiceLineItem {
@@ -19,7 +21,7 @@ public class InvoiceLineItem {
     private String description;
 
     @Column(nullable = false)
-    private Double amount;
+    private BigDecimal amount;
 
 
     public Long getId() { return id; }
@@ -31,6 +33,6 @@ public class InvoiceLineItem {
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 
-    public Double getAmount() { return amount; }
-    public void setAmount(Double amount) { this.amount = amount; }
+    public BigDecimal getAmount() { return amount; }
+    public void setAmount(BigDecimal amount) { this.amount = amount; }
 }

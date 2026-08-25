@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -25,7 +26,7 @@ public class InvoiceService {
     private CustomerRepository customerRepository;
 
     @Transactional
-    public Invoice generateInvoice(Long tenantId,Long customerId,String itemDescription,Double baseAmount){
+    public Invoice generateInvoice(Long tenantId, Long customerId, String description, BigDecimal amount){
         Tenant tenant = tenantRepository.findById(tenantId)
                 .orElseThrow(() -> new RuntimeException("Tenant with ID " + tenantId + " not found."));
 
@@ -36,23 +37,18 @@ public class InvoiceService {
         invoice.setTenant(tenant);
         invoice.setCustomer(customer);
         invoice.setStatus(InvoiceStatus.PENDING);
+        invoice.setTotalAmount(amount);
 
-        invoice.setDueDate(LocalDateTime.now().plusDays(14));
+        InvoiceLineItem lineItem = new InvoiceLineItem();
+        lineItem.setDescription(description);
+        lineItem.setAmount(amount);
 
-        InvoiceLineItem subscriptionCharge = new InvoiceLineItem();
-        subscriptionCharge.setDescription(itemDescription);
-        subscriptionCharge.setAmount(baseAmount);
+        invoice.addLineItem(lineItem);
 
-        invoice.addLineItem(subscriptionCharge);
-        Double totalSum = invoice.getLineItems().stream()
-                .mapToDouble(InvoiceLineItem::getAmount)
-                .sum();
-        invoice.setTotalAmount(totalSum);
-
-        // 6. Push to PostgreSQL database
         return invoiceRepository.save(invoice);
     }
     public List<Invoice> getInvoicesByTenant(Long tenantId) {
+
         return invoiceRepository.findByTenantId(tenantId);
     }
 }

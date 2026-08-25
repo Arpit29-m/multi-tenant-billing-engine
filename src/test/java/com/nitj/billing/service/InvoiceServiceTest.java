@@ -15,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -46,7 +47,7 @@ public class InvoiceServiceTest {
         Long tenantId = 1L;
         Long customerId = 5L;
         String description = "Gold Premium Plan Subscription Fee";
-        Double baseAmount = 999.00;
+        BigDecimal baseAmount = new BigDecimal("999.00");
 
         Tenant mockTenant = new Tenant();
         mockTenant.setId(tenantId);
@@ -63,7 +64,8 @@ public class InvoiceServiceTest {
 
         assertNotNull(generatedInvoice, "The generated invoice should not be null.");
         assertEquals(InvoiceStatus.PENDING, generatedInvoice.getStatus(), "Initial invoice status must always be PENDING.");
-        assertEquals(999.00, generatedInvoice.getTotalAmount(), 0.001, "The total calculated sum must match the base row element precisely.");
+        // ✅ CORRECT
+        assertEquals(0, new BigDecimal("999.00").compareTo(generatedInvoice.getTotalAmount()), "The total calculated sum must match the base row element precisely.");
         assertEquals("Alpha Corp Workspace", generatedInvoice.getTenant().getCompanyName());
         assertEquals("Jane Doe", generatedInvoice.getCustomer().getName());
 
@@ -80,7 +82,7 @@ public class InvoiceServiceTest {
         when(tenantRepository.findById(invalidTenantId)).thenReturn(Optional.empty());
 
         RuntimeException exception = assertThrows(RuntimeException.class, () -> {
-            invoiceService.generateInvoice(invalidTenantId, 1L, "Test Service", 50.0);
+            invoiceService.generateInvoice(invalidTenantId, 1L, "Test Service", BigDecimal.valueOf(50.0));
         });
 
         assertTrue(exception.getMessage().contains("Tenant with ID 999 not found."));

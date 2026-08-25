@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public interface UsageEventRepository extends JpaRepository<UsageEvent,Long> {
@@ -12,7 +13,7 @@ public interface UsageEventRepository extends JpaRepository<UsageEvent,Long> {
             "WHERE u.subscription.id = :subscriptionId " +
             "AND u.metricName = :metricName " +
             "AND u.timestamp BETWEEN :startDate AND :endDate")
-    Double getAccumulatedUsage(
+    BigDecimal getAccumulatedUsage(
             @Param("subscriptionId") Long subscriptionId,
             @Param("metricName") String metricName,
             @Param("startDate") LocalDateTime startDate,

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nitj.billing.enums.InvoiceStatus;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,8 +29,8 @@ public class Invoice{
     @Column(nullable = false)
     private InvoiceStatus status;
 
-    @Column(nullable = false)
-    private Double totalAmount;
+    @Column(nullable = false,precision = 12,scale = 4)
+    private BigDecimal totalAmount;
 
     @Column(nullable = false)
     private LocalDateTime dueDate;
@@ -79,11 +80,11 @@ public class Invoice{
         this.status = status;
     }
 
-    public Double getTotalAmount() {
+    public BigDecimal getTotalAmount() {
         return totalAmount;
     }
 
-    public void setTotalAmount(Double totalAmount) {
+    public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
     }
 

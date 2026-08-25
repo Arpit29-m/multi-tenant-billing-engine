@@ -12,6 +12,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -46,7 +47,7 @@ public class BillingScheduler {
 
 
                     String flatDescription = sub.getPlan().getPlanName() + " - Base Subscription Fee";
-                    Double flatPrice = sub.getPlan().getPrice();
+                    BigDecimal flatPrice = sub.getPlan().getPrice();
 
 
                     Invoice consolidatedInvoice = invoiceService.generateInvoice(
@@ -57,11 +58,11 @@ public class BillingScheduler {
                     );
 
                     String metricName = "API_CALLS";
-                    Double totalUnitsUsed = usageService.getUsageSum(sub.getId(), metricName, periodStart, periodEnd);
+                    BigDecimal totalUnitsUsed = usageService.getUsageSum(sub.getId(), metricName, periodStart, periodEnd);
 
-                    if (totalUnitsUsed > 0) {
-                        Double meteredRatePerUnit = 0.10;
-                        Double dynamicCalculatedCharge = totalUnitsUsed * meteredRatePerUnit;
+                    if (totalUnitsUsed !=null&&totalUnitsUsed.compareTo(BigDecimal.ZERO)>0) {
+                        BigDecimal meteredRatePerUnit = new BigDecimal("0.10");
+                        BigDecimal dynamicCalculatedCharge = totalUnitsUsed.multiply(meteredRatePerUnit);
 
                         InvoiceLineItem meteredRow = new InvoiceLineItem();
                         meteredRow.setDescription("Metered Overage: " + totalUnitsUsed.intValue() + " " + metricName + " invocations");
@@ -69,9 +70,9 @@ public class BillingScheduler {
 
                         consolidatedInvoice.addLineItem(meteredRow);
 
-                        Double updatedTotalSum = consolidatedInvoice.getLineItems().stream()
-                                .mapToDouble(InvoiceLineItem::getAmount)
-                                .sum();
+                        BigDecimal updatedTotalSum = consolidatedInvoice.getLineItems().stream()
+                                .map(InvoiceLineItem::getAmount)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
                         consolidatedInvoice.setTotalAmount(updatedTotalSum);
                     }
                     if ("ANNUAL".equalsIgnoreCase(sub.getPlan().getBillingCycle())) {
