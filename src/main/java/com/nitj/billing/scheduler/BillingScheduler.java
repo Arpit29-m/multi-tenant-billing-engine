@@ -49,7 +49,6 @@ public class BillingScheduler {
                     String flatDescription = sub.getPlan().getPlanName() + " - Base Subscription Fee";
                     BigDecimal flatPrice = sub.getPlan().getPrice();
 
-
                     Invoice consolidatedInvoice = invoiceService.generateInvoice(
                             sub.getTenant().getId(),
                             sub.getCustomer().getId(),

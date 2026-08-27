@@ -33,15 +33,23 @@ public class Invoice{
     private BigDecimal totalAmount;
 
     @Column(nullable = false)
+    private LocalDateTime issueDate;
+
+    @Column(nullable = false)
     private LocalDateTime dueDate;
 
-    private LocalDateTime createdAt;
+    @Version
+    private Long version;
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<InvoiceLineItem> lineItems = new ArrayList<>();
 
+
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
+        this.issueDate = LocalDateTime.now();
+        if(this.dueDate==null){
+            this.dueDate=LocalDateTime.now().plusDays(14);
+        }
     }
     public void addLineItem(InvoiceLineItem item) {
         lineItems.add(item);
@@ -96,19 +104,26 @@ public class Invoice{
         this.dueDate = dueDate;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
     public List<InvoiceLineItem> getLineItems() {
         return lineItems;
     }
 
     public void setLineItems(List<InvoiceLineItem> lineItems) {
         this.lineItems = lineItems;
+    }
+    public LocalDateTime getIssueDate() {
+        return issueDate;
+    }
+
+    public void setIssueDate(LocalDateTime issueDate) {
+        this.issueDate = issueDate;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
     }
 }
