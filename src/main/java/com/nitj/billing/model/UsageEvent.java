@@ -1,5 +1,7 @@
 package com.nitj.billing.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -13,6 +15,7 @@ public class UsageEvent {
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "subscription_id", nullable = false)
+    @JsonIgnore
     private Subscription subscription;
     @Column (nullable=false)
     private String metricName;

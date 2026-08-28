@@ -1,6 +1,7 @@
 package com.nitj.billing.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.nitj.billing.enums.InvoiceStatus;
 import jakarta.persistence.*;
 
@@ -18,11 +19,11 @@ public class Invoice{
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "invoices", "subscriptions"})
     private Customer customer;
-
-    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tenant_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "invoices", "subscriptions"})
     private Tenant tenant;
 
     @Enumerated(EnumType.STRING)
@@ -32,13 +33,14 @@ public class Invoice{
     @Column(nullable = false,precision = 12,scale = 4)
     private BigDecimal totalAmount;
 
-    @Column(nullable = false)
+    @Column(name="created_at",nullable = false)
     private LocalDateTime issueDate;
 
-    @Column(nullable = false)
+    @Column(name="due_date",nullable = false)
     private LocalDateTime dueDate;
 
     @Version
+    @Column(name="version")
     private Long version;
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<InvoiceLineItem> lineItems = new ArrayList<>();

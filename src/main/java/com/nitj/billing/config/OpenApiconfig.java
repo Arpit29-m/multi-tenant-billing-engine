@@ -1,8 +1,10 @@
 package com.nitj.billing.config;
 
+import com.fasterxml.jackson.datatype.hibernate5.jakarta.Hibernate5JakartaModule;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.info.Contact;
 import io.swagger.v3.oas.annotations.info.Info;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
@@ -18,4 +20,11 @@ import org.springframework.context.annotation.Configuration;
         )
 )
 public class OpenApiconfig {
+    @Bean
+    public Hibernate5JakartaModule hibernate5JakartaModule() {
+        Hibernate5JakartaModule module = new Hibernate5JakartaModule();
+        // Prevents Jackson from forcing lazy fetches when serializing entities
+        module.disable(Hibernate5JakartaModule.Feature.FORCE_LAZY_LOADING);
+        return module;
+    }
 }

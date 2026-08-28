@@ -23,7 +23,8 @@ public class InvoiceController {
     private InvoiceService invoiceService;
     @Autowired
     private IdempotencyService idempotencyService;
-    private final ObjectMapper objectMapper=new ObjectMapper();
+    @Autowired
+    private ObjectMapper objectMapper;
     @PostMapping
     public ResponseEntity<?> createManualInvoice(
             @PathVariable Long tenantId,
