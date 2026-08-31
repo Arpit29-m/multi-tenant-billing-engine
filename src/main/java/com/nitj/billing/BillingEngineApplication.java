@@ -1,5 +1,6 @@
 package com.nitj.billing;
 
+import jakarta.annotation.PostConstruct;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -10,7 +11,7 @@ import java.util.TimeZone;
 @EnableScheduling
 public class BillingEngineApplication {
     public static void main(String[] args){
-        TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"));
         SpringApplication.run(BillingEngineApplication.class,args);
     }
 }
