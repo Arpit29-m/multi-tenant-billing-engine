@@ -1,5 +1,6 @@
 package com.nitj.billing.scheduler;
 
+import com.nitj.billing.config.KafkaTopicConfig;
 import com.nitj.billing.enums.AgingBucket;
 import com.nitj.billing.enums.InvoiceStatus;
 import com.nitj.billing.enums.SubscriptionStatus;
@@ -12,7 +13,7 @@ import com.nitj.billing.repository.SubscriptionRepository;
 import com.nitj.billing.service.InvoiceService;
 import com.nitj.billing.service.UsageService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,14 +37,13 @@ public class BillingScheduler {
 
     @Autowired
     private UsageService usageService;
-
     @Autowired
-    private ApplicationEventPublisher eventPublisher;
+    private KafkaTemplate<String, InvoiceOverdueEvent> kafkaTemplate;
 
     @Scheduled(cron = "0 0 0 * * ?")
     @Transactional
     public void processDailySubscriptionBilling() {
-        System.out.println("[CRON WORKER] Running automated consumption lookups...");
+        System.out.println("[CRON WORKER] Running automated billing cycle...");
         List<Subscription> allSubscriptions = subscriptionRepository.findAll();
         LocalDateTime now = LocalDateTime.now();
         for (Subscription sub : allSubscriptions) {
@@ -51,7 +51,7 @@ public class BillingScheduler {
                     sub.getNextBillingDate() != null &&
                     sub.getNextBillingDate().isBefore(now)) {
                 try {
-                    LocalDateTime periodStart = sub.getStartDate(); // or last renewal date
+                    LocalDateTime periodStart = sub.getStartDate();
                     LocalDateTime periodEnd = sub.getNextBillingDate();
                     String flatDescription = sub.getPlan().getPlanName() + " - Base Subscription Fee";
                     BigDecimal flatPrice = sub.getPlan().getPrice();
@@ -63,11 +63,11 @@ public class BillingScheduler {
                     );
                     String metricName = "API_CALLS";
                     BigDecimal totalUnitsUsed = usageService.getUsageSum(sub.getId(), metricName, periodStart, periodEnd);
-                    if (totalUnitsUsed !=null&&totalUnitsUsed.compareTo(BigDecimal.ZERO)>0) {
+                    if (totalUnitsUsed != null && totalUnitsUsed.compareTo(BigDecimal.ZERO) > 0) {
                         BigDecimal meteredRatePerUnit = new BigDecimal("0.10");
                         BigDecimal dynamicCalculatedCharge = totalUnitsUsed.multiply(meteredRatePerUnit);
                         InvoiceLineItem meteredRow = new InvoiceLineItem();
-                        meteredRow.setDescription("Metered Overage: " + totalUnitsUsed.intValue() + " " + metricName + " invocations");
+                        meteredRow.setDescription("Metered Overage: " + totalUnitsUsed.toBigInteger() + " " + metricName + " invocations");
                         meteredRow.setAmount(dynamicCalculatedCharge);
                         consolidatedInvoice.addLineItem(meteredRow);
                         BigDecimal updatedTotalSum = consolidatedInvoice.getLineItems().stream()
@@ -80,16 +80,15 @@ public class BillingScheduler {
                     } else {
                         sub.setNextBillingDate(sub.getNextBillingDate().plusMonths(1));
                     }
-
                     subscriptionRepository.save(sub);
-                    System.out.println("[CRON WORKER] Fully consolidated automated statement generated for Sub ID: " + sub.getId());
-
+                    System.out.println("[CRON WORKER] Successfully processed contract ID: " + sub.getId());
                 } catch (Exception e) {
-                    System.err.println("[CRON WORKER FAILURE] Error processing subscription ID: " + sub.getId() + " - " + e.getMessage());
+                    System.err.println("[CRON WORKER ERROR] Sub ID: " + sub.getId() + " - " + e.getMessage());
                 }
             }
         }
     }
+
     @Scheduled(cron = "0 30 0 * * ?")
     @Transactional(readOnly = true)
     public void processOverdueAgingBuckets() {
@@ -101,6 +100,7 @@ public class BillingScheduler {
             if (invoice.getStatus() == InvoiceStatus.PENDING &&
                     invoice.getDueDate() != null &&
                     invoice.getDueDate().isBefore(now)) {
+
                 long daysOverdue = ChronoUnit.DAYS.between(invoice.getDueDate(), now);
                 AgingBucket bucket;
                 if (daysOverdue <= 30) {
@@ -118,7 +118,13 @@ public class BillingScheduler {
                         daysOverdue,
                         bucket
                 );
-                eventPublisher.publishEvent(overdueEvent);
+                kafkaTemplate.send(
+                        KafkaTopicConfig.OVERDUE_INVOICES,
+                        String.valueOf(invoice.getTenant().getId()),
+                        overdueEvent
+                );
+
+                System.out.println("[KAFKA PRODUCER] Published overdue event for Invoice #" + invoice.getId() + " to Kafka topic.");
             }
         }
     }
