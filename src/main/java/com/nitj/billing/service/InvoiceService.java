@@ -37,6 +37,8 @@ public class InvoiceService {
         invoice.setTenant(tenant);
         invoice.setCustomer(customer);
         invoice.setStatus(InvoiceStatus.PENDING);
+        invoice.setIssueDate(LocalDateTime.now());
+        invoice.setDueDate(LocalDateTime.now().plusDays(14));
         invoice.setTotalAmount(amount);
 
         InvoiceLineItem lineItem = new InvoiceLineItem();
