@@ -64,9 +64,8 @@ public class InvoiceServiceTest {
         BigDecimal baseAmount = new BigDecimal("999.00");
 
         when(tenantRepository.findById(tenantId)).thenReturn(Optional.of(mockTenant));
-        when(customerRepository.findById(customerId)).thenReturn(Optional.of(mockCustomer));
+        when(customerRepository.findByIdAndTenantId(customerId, tenantId)).thenReturn(Optional.of(mockCustomer));
 
-        // Return the created invoice entity when save() is invoked
         when(invoiceRepository.save(any(Invoice.class))).thenAnswer(invocation -> {
             Invoice inv = invocation.getArgument(0);
             inv.setId(101L); // Simulate generated primary key
@@ -75,14 +74,12 @@ public class InvoiceServiceTest {
 
         Invoice generatedInvoice = invoiceService.generateInvoice(tenantId, customerId, description, baseAmount);
 
-        // Assertions
         assertNotNull(generatedInvoice, "The generated invoice should not be null.");
         assertEquals(InvoiceStatus.PENDING, generatedInvoice.getStatus(), "Initial invoice status must always be PENDING.");
         assertEquals(0, baseAmount.compareTo(generatedInvoice.getTotalAmount()), "The total calculated sum must match the base row element precisely.");
         assertEquals("Alpha Corp Workspace", generatedInvoice.getTenant().getCompanyName());
         assertEquals("Jane Doe", generatedInvoice.getCustomer().getName());
 
-        // Validate 14-day due date window
         assertNotNull(generatedInvoice.getDueDate(), "The invoice due date must not be null.");
         assertTrue(generatedInvoice.getDueDate().isAfter(LocalDateTime.now().plusDays(13)), "The calendar due date must be offset securely by a 14-day grace window.");
 
@@ -110,7 +107,7 @@ public class InvoiceServiceTest {
         Long invalidCustomerId = 888L;
 
         when(tenantRepository.findById(tenantId)).thenReturn(Optional.of(mockTenant));
-        when(customerRepository.findById(invalidCustomerId)).thenReturn(Optional.empty());
+        when(customerRepository.findByIdAndTenantId(invalidCustomerId, tenantId)).thenReturn(Optional.empty());
 
         RuntimeException exception = assertThrows(RuntimeException.class, () -> {
             invoiceService.generateInvoice(tenantId, invalidCustomerId, "Test Service", new BigDecimal("50.00"));

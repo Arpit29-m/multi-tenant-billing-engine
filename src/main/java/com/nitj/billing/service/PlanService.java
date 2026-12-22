@@ -1,5 +1,6 @@
 package com.nitj.billing.service;
 
+import com.nitj.billing.dto.PlanCreateRequest;
 import com.nitj.billing.model.Plan;
 import com.nitj.billing.model.Tenant;
 import com.nitj.billing.repository.PlanRepository;
@@ -15,11 +16,25 @@ public class PlanService {
     private PlanRepository planRepository;
     @Autowired
     private TenantRepository tenantRepository;
-    public Plan createPlan(Long tenantId,Plan plan){
-        Tenant tenant=tenantRepository.findById(tenantId).orElseThrow(() -> new RuntimeException("Cannot create plan. Tenant with ID " + tenantId + " not found."));
+
+    public Plan createPlan(Long tenantId, PlanCreateRequest request) {
+        if (request == null || request.planName() == null || request.planName().isBlank()
+                || request.price() == null || request.billingCycle() == null
+                || request.billingCycle().isBlank() || request.currency() == null
+                || request.currency().isBlank()) {
+            throw new RuntimeException("Plan name, price, billing cycle and currency are required.");
+        }
+        Tenant tenant = tenantRepository.findById(tenantId)
+                .orElseThrow(() -> new RuntimeException("Cannot create plan. Tenant with ID " + tenantId + " not found."));
+        Plan plan = new Plan();
+        plan.setPlanName(request.planName().trim());
+        plan.setPrice(request.price());
+        plan.setBillingCycle(request.billingCycle().trim());
+        plan.setCurrency(request.currency().trim());
         plan.setTenant(tenant);
         return planRepository.save(plan);
     }
+
     public List<Plan> getPlansByTenant(Long tenantId) {
         return planRepository.findByTenantId(tenantId);
     }

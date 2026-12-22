@@ -1,5 +1,6 @@
 package com.nitj.billing.service;
 
+import com.nitj.billing.dto.CustomerCreateRequest;
 import com.nitj.billing.model.Customer;
 import com.nitj.billing.model.Tenant;
 import com.nitj.billing.repository.CustomerRepository;
@@ -15,16 +16,29 @@ public class CustomerService {
     private CustomerRepository customerRepository;
     @Autowired
     private TenantRepository tenantRepository;
-    public Customer createCustomer(Long tenantId,Customer customer){
-        Tenant tenant=tenantRepository.findById(tenantId).orElseThrow(()->new RuntimeException("Cannot register customer. Tenant with ID " + tenantId + " not found."));
-        if(customerRepository.existsByEmailAndTenantId(customer.getEmail(),tenantId)){
-            throw new RuntimeException("A customer with email '" + customer.getEmail() + "' is already registered under this business!");
 
+    public Customer createCustomer(Long tenantId, CustomerCreateRequest request) {
+        if (request == null || isBlank(request.name()) || isBlank(request.email())) {
+            throw new RuntimeException("Customer name and email are required.");
         }
+        Tenant tenant = tenantRepository.findById(tenantId)
+                .orElseThrow(() -> new RuntimeException("Cannot register customer. Tenant with ID " + tenantId + " not found."));
+        String email = request.email().trim();
+        if (customerRepository.existsByEmailAndTenantId(email, tenantId)) {
+            throw new RuntimeException("A customer with email '" + email + "' is already registered under this business!");
+        }
+        Customer customer = new Customer();
+        customer.setName(request.name().trim());
+        customer.setEmail(email);
         customer.setTenant(tenant);
         return customerRepository.save(customer);
     }
-    public List<Customer> getCustomersByTenant(Long tenantId){
+
+    public List<Customer> getCustomersByTenant(Long tenantId) {
         return customerRepository.findByTenantId(tenantId);
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.isBlank();
     }
 }

@@ -1,10 +1,13 @@
 package com.nitj.billing.controller;
 
+import com.nitj.billing.dto.PlanCreateRequest;
 import com.nitj.billing.model.Plan;
+import com.nitj.billing.security.TenantPrincipal;
 import com.nitj.billing.service.PlanService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,14 +18,15 @@ import java.util.List;
 public class PlanController {
     @Autowired
     private PlanService planService;
+
     @PostMapping
-    public ResponseEntity<Plan> createNewPlan(@PathVariable Long tenantId, @RequestBody Plan plan) {
-        Plan savedPlan = planService.createPlan(tenantId, plan);
-        return new ResponseEntity<>(savedPlan, HttpStatus.CREATED);
+    public ResponseEntity<Plan> createNewPlan(@AuthenticationPrincipal TenantPrincipal principal,
+                                              @RequestBody PlanCreateRequest request) {
+        return new ResponseEntity<>(planService.createPlan(principal.tenantId(), request), HttpStatus.CREATED);
     }
+
     @GetMapping
-    public ResponseEntity<List<Plan>> getAllPlansForTenant(@PathVariable Long tenantId) {
-        List<Plan> plans = planService.getPlansByTenant(tenantId);
-        return new ResponseEntity<>(plans, HttpStatus.OK);
+    public ResponseEntity<List<Plan>> getAllPlansForTenant(@AuthenticationPrincipal TenantPrincipal principal) {
+        return ResponseEntity.ok(planService.getPlansByTenant(principal.tenantId()));
     }
 }

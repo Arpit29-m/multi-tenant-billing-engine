@@ -63,6 +63,7 @@ jobs:
           SPRING_DATASOURCE_USERNAME: postgres
           SPRING_DATASOURCE_PASSWORD: password
           SPRING_KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+          JWT_SECRET: ci-only-test-secret-not-for-production-0123456789
 
       - name: Package Application Artifact
         run: mvn package -DskipTests

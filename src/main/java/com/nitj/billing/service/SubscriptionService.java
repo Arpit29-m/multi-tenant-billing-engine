@@ -28,9 +28,9 @@ public class SubscriptionService {
     public Subscription createSubscription(Long tenantId,Long customerId,Long planId){
         Tenant tenant = tenantRepository.findById(tenantId)
                 .orElseThrow(() -> new RuntimeException("Tenant with ID " + tenantId + " not found."));
-        Customer customer = customerRepository.findById(customerId)
+        Customer customer = customerRepository.findByIdAndTenantId(customerId, tenantId)
                 .orElseThrow(() -> new RuntimeException("Customer with ID " + customerId + " not found."));
-        Plan plan = planRepository.findById(planId)
+        Plan plan = planRepository.findByIdAndTenantId(planId, tenantId)
                 .orElseThrow(() -> new RuntimeException("Plan with ID " + planId + " not found."));
         subscriptionRepository.findByCustomerIdAndStatus(customerId, SubscriptionStatus.ACTIVE)
                 .ifPresent(s -> {

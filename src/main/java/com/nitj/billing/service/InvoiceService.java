@@ -30,7 +30,7 @@ public class InvoiceService {
         Tenant tenant = tenantRepository.findById(tenantId)
                 .orElseThrow(() -> new RuntimeException("Tenant with ID " + tenantId + " not found."));
 
-        Customer customer = customerRepository.findById(customerId)
+        Customer customer = customerRepository.findByIdAndTenantId(customerId, tenantId)
                 .orElseThrow(() -> new RuntimeException("Customer with ID " + customerId + " not found."));
 
         Invoice invoice = new Invoice();
