@@ -19,4 +19,13 @@ public interface InvoiceRepository extends JpaRepository<Invoice,Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select i from Invoice i where i.id = :id and i.tenant.id = :tenantId")
     Optional<Invoice> findForUpdate(@Param("id") Long id, @Param("tenantId") Long tenantId);
+    @Query("select i.id from Invoice i where i.status in :statuses and i.dueDate <= :cutoff " +
+            "and (i.overdueBucket is null or i.overdueBucket <> :last) order by i.id")
+    List<Long> findAgingCandidates(@Param("statuses") List<com.nitj.billing.enums.InvoiceStatus> statuses,
+                                   @Param("cutoff") LocalDateTime cutoff,
+                                   @Param("last") com.nitj.billing.enums.AgingBucket last);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select i from Invoice i where i.id = :id")
+    Optional<Invoice> findByIdForUpdate(@Param("id") Long id);
 }

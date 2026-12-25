@@ -143,4 +143,11 @@ public class Invoice{
     public void setVersion(Long version) {
         this.version = version;
     }
+    @Enumerated(EnumType.STRING)
+    @Column(name = "overdue_bucket")
+    private com.nitj.billing.enums.AgingBucket overdueBucket;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public com.nitj.billing.enums.AgingBucket getOverdueBucket() { return overdueBucket; }
+    public void setOverdueBucket(com.nitj.billing.enums.AgingBucket bucket) { this.overdueBucket = bucket; }
 }
