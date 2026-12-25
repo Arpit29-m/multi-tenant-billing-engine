@@ -10,6 +10,6 @@ import java.util.Optional;
 @Repository
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
     List<Customer> findByTenantId(Long tenantId);
-    boolean existsByEmailAndTenantId(String email, Long tenantId);
+    boolean existsByEmailIgnoreCaseAndTenantId(String email, Long tenantId);
     Optional<Customer> findByIdAndTenantId(Long id, Long tenantId);
 }

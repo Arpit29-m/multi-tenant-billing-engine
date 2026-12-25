@@ -1,6 +1,6 @@
 package com.nitj.billing.controller;
 
-import com.nitj.billing.model.Subscription;
+import com.nitj.billing.dto.SubscriptionResponse;
 import com.nitj.billing.security.TenantPrincipal;
 import com.nitj.billing.service.SubscriptionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,15 +18,18 @@ public class SubscriptionController {
     private SubscriptionService subscriptionService;
 
     @PostMapping
-    public ResponseEntity<Subscription> startSubscription(@AuthenticationPrincipal TenantPrincipal principal,
-                                                          @RequestParam Long customerId,
-                                                          @RequestParam Long planId) {
-        Subscription sub = subscriptionService.createSubscription(principal.tenantId(), customerId, planId);
-        return new ResponseEntity<>(sub, HttpStatus.CREATED);
+    public ResponseEntity<SubscriptionResponse> startSubscription(@AuthenticationPrincipal TenantPrincipal principal,
+                                                                  @RequestParam Long customerId,
+                                                                  @RequestParam Long planId) {
+        return new ResponseEntity<>(SubscriptionResponse.from(
+                subscriptionService.createSubscription(principal.tenantId(), customerId, planId)),
+                HttpStatus.CREATED);
     }
 
     @GetMapping
-    public ResponseEntity<List<Subscription>> getAllSubscriptions(@AuthenticationPrincipal TenantPrincipal principal) {
-        return ResponseEntity.ok(subscriptionService.getSubscriptionsByTenant(principal.tenantId()));
+    public ResponseEntity<List<SubscriptionResponse>> getAllSubscriptions(
+            @AuthenticationPrincipal TenantPrincipal principal) {
+        return ResponseEntity.ok(subscriptionService.getSubscriptionsByTenant(principal.tenantId())
+                .stream().map(SubscriptionResponse::from).toList());
     }
 }

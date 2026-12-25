@@ -1,7 +1,6 @@
 package com.nitj.billing.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nitj.billing.model.IdempotencyRecord;
+import com.nitj.billing.dto.InvoiceResponse;
 import com.nitj.billing.model.Invoice;
 import com.nitj.billing.security.TenantPrincipal;
 import com.nitj.billing.service.IdempotencyService;
@@ -19,7 +18,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/tenants/{tenantId}/invoices")
@@ -28,9 +26,6 @@ public class InvoiceController {
     private InvoiceService invoiceService;
     @Autowired
     private IdempotencyService idempotencyService;
-    @Autowired
-    private ObjectMapper objectMapper;
-
     @PostMapping
     public ResponseEntity<?> createManualInvoice(
             @AuthenticationPrincipal TenantPrincipal principal,
@@ -39,34 +34,34 @@ public class InvoiceController {
             @RequestParam @Positive @Digits(integer = 8, fraction = 4) BigDecimal amount,
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
         Long tenantId = principal.tenantId();
-        if (idempotencyKey != null && !idempotencyKey.trim().isEmpty()) {
-            Optional<IdempotencyRecord> existingRecord = idempotencyService.getRecord(idempotencyKey);
-            if (existingRecord.isPresent()) {
-                return ResponseEntity
-                        .status(existingRecord.get().getResponseStatus())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .body(existingRecord.get().getResponsePayload());
-            }
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            return new ResponseEntity<>(
+                    InvoiceResponse.from(invoiceService.generateInvoice(tenantId, customerId, description, amount)),
+                    HttpStatus.CREATED);
         }
-        Invoice customInvoice = invoiceService.generateInvoice(tenantId, customerId, description, amount);
-        if (idempotencyKey != null && !idempotencyKey.trim().isEmpty()) {
-            try {
-                String jsonPayload = objectMapper.writeValueAsString(customInvoice);
-                idempotencyService.saveRecord(
-                        idempotencyKey,
-                        "/api/tenants/" + tenantId + "/invoices",
-                        jsonPayload,
-                        HttpStatus.CREATED.value()
-                );
-            } catch (Exception e) {
-                System.err.println("Failed to cache idempotency record:" + e.getMessage());
-            }
-        }
-        return new ResponseEntity<>(customInvoice, HttpStatus.CREATED);
+        String canonical = customerId + "\n" + amount.stripTrailingZeros().toPlainString() + "\n" + description;
+        IdempotencyService.StoredResponse stored = idempotencyService.execute(
+                tenantId, idempotencyKey, "/api/tenants/" + tenantId + "/invoices", canonical,
+                HttpStatus.CREATED.value(),
+                () -> InvoiceResponse.from(
+                        invoiceService.generateInvoice(tenantId, customerId, description, amount)));
+        return ResponseEntity.status(stored.status())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(stored.payload());
     }
-
     @GetMapping
     public ResponseEntity<List<Invoice>> getAllInvoices(@AuthenticationPrincipal TenantPrincipal principal) {
         return ResponseEntity.ok(invoiceService.getInvoicesByTenant(principal.tenantId()));
+    }
+    @PostMapping("/{invoiceId}/pay")
+    public InvoiceResponse pay(@AuthenticationPrincipal TenantPrincipal principal,
+                               @PathVariable Long invoiceId) {
+        return invoiceService.pay(principal.tenantId(), invoiceId);
+    }
+
+    @PostMapping("/{invoiceId}/cancel")
+    public InvoiceResponse cancel(@AuthenticationPrincipal TenantPrincipal principal,
+                                  @PathVariable Long invoiceId) {
+        return invoiceService.cancel(principal.tenantId(), invoiceId);
     }
 }

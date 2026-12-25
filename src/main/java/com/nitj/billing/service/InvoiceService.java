@@ -1,6 +1,8 @@
 package com.nitj.billing.service;
 
+import com.nitj.billing.dto.InvoiceResponse;
 import com.nitj.billing.enums.InvoiceStatus;
+import com.nitj.billing.exception.ConflictException;
 import com.nitj.billing.exception.NotFoundException;
 import com.nitj.billing.model.Customer;
 import com.nitj.billing.model.Invoice;
@@ -53,5 +55,27 @@ public class InvoiceService {
     public List<Invoice> getInvoicesByTenant(Long tenantId) {
 
         return invoiceRepository.findByTenantId(tenantId);
+    }
+    @Transactional
+    public InvoiceResponse pay(Long tenantId, Long invoiceId) {
+        return close(tenantId, invoiceId, InvoiceStatus.PAID);
+    }
+
+    @Transactional
+    public InvoiceResponse cancel(Long tenantId, Long invoiceId) {
+        return close(tenantId, invoiceId, InvoiceStatus.CANCELLED);
+    }
+
+    private InvoiceResponse close(Long tenantId, Long invoiceId, InvoiceStatus target) {
+        Invoice invoice = invoiceRepository.findForUpdate(invoiceId, tenantId)
+                .orElseThrow(() -> new NotFoundException("Invoice not found."));
+        InvoiceStatus current = invoice.getStatus();
+        if (current != target) {
+            if (current != InvoiceStatus.PENDING && current != InvoiceStatus.OVERDUE) {
+                throw new ConflictException("Invoice is already " + current + ".");
+            }
+            invoice.setStatus(target);
+        }
+        return InvoiceResponse.from(invoice);
     }
 }

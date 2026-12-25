@@ -39,6 +39,19 @@ public class Invoice{
     @Column(name="due_date",nullable = false)
     private LocalDateTime dueDate;
 
+    @Column(name = "subscription_id")
+    private Long subscriptionId;
+    @Column(name = "period_start")
+    private LocalDateTime periodStart;
+    @Column(name = "period_end")
+    private LocalDateTime periodEnd;
+
+    public void setBillingPeriod(Long subscriptionId, LocalDateTime start, LocalDateTime end) {
+        this.subscriptionId = subscriptionId;
+        this.periodStart = start;
+        this.periodEnd = end;
+    }
+
     @Version
     @Column(name="version")
     private Long version;
@@ -48,7 +61,9 @@ public class Invoice{
 
     @PrePersist
     protected void onCreate() {
-        this.issueDate = LocalDateTime.now();
+        if (this.issueDate == null) {
+            this.issueDate = LocalDateTime.now();
+        }
         if(this.dueDate==null){
             this.dueDate=LocalDateTime.now().plusDays(14);
         }

@@ -7,6 +7,7 @@ import com.nitj.billing.model.Tenant;
 import com.nitj.billing.repository.TenantRepository;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -53,7 +54,11 @@ public class TenantService {
         tenant.setCompanyName(company);
         tenant.setAdminEmail(email);
         tenant.setPasswordHash(passwordEncoder.encode(password));
-        return tenantRepository.save(tenant);
+        try {
+            return tenantRepository.saveAndFlush(tenant);
+        } catch (DataIntegrityViolationException e) {
+            throw new ConflictException("A business with this email or company name is already registered!");
+        }
     }
     public Optional<Tenant> authenticate(String email, String password) {
         Optional<Tenant> found = (email == null || password == null)

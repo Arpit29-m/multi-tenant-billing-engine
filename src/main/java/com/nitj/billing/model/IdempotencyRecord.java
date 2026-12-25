@@ -5,62 +5,36 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "idempotency_records", indexes = {
-        @Index(name = "idx_idempotency_key", columnList = "idempotencyKey", unique = true)
-})
+@Table(name = "idempotency_keys", uniqueConstraints =
+@UniqueConstraint(name = "uk_idempotency_tenant_key", columnNames = {"tenant_id", "idempotency_key"}))
 public class IdempotencyRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(nullable = false, unique = true, updatable = false)
+    @Column(name = "tenant_id", nullable = false, updatable = false)
+    private Long tenantId;
+    @Column(name = "idempotency_key", nullable = false, updatable = false)
     private String idempotencyKey;
-    @Column(nullable = false)
+    @Column(name = "request_path", nullable = false, updatable = false)
     private String requestPath;
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "request_hash", nullable = false, updatable = false, length = 64)
+    private String requestHash;
+    @Column(name = "response_payload", columnDefinition = "TEXT")
     private String responsePayload;
-    @Column(nullable = false)
+    @Column(name = "response_status")
     private Integer responseStatus;
-    @Column(nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+    @Column(name = "expires_at", nullable = false)
+    private LocalDateTime expiresAt;
 
-    @PrePersist
-    public void onCreate(){
-        this.createdAt=LocalDateTime.now();
-    }
-    public Long getId() {
-        return id;
-    }
-    public void setId(Long id) {
-        this.id = id;
-    }
-    public String getIdempotencyKey() {
-        return idempotencyKey;
-    }
-    public void setIdempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-    }
-    public String getRequestPath() {
-        return requestPath;
-    }
-    public void setRequestPath(String requestPath) {
-        this.requestPath = requestPath;
-    }
-    public String getResponsePayload() {
-        return responsePayload;
-    }
-    public void setResponsePayload(String responsePayload) {
-        this.responsePayload = responsePayload;
-    }
-    public Integer getResponseStatus() {
-        return responseStatus;
-    }
-    public void setResponseStatus(Integer responseStatus) {
-        this.responseStatus = responseStatus;
-    }
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
+    public String getRequestPath() { return requestPath; }
+    public String getRequestHash() { return requestHash; }
+    public String getResponsePayload() { return responsePayload; }
+    public Integer getResponseStatus() { return responseStatus; }
+
+    public void complete(int status, String payload) {
+        this.responseStatus = status;
+        this.responsePayload = payload;
     }
 }

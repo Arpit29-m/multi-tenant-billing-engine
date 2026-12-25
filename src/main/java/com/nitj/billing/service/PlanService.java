@@ -22,8 +22,7 @@ public class PlanService {
     public Plan createPlan(Long tenantId, PlanCreateRequest request) {
         if (request == null || request.planName() == null || request.planName().isBlank()
                 || request.price() == null || request.billingCycle() == null
-                || request.billingCycle().isBlank() || request.currency() == null
-                || request.currency().isBlank()) {
+                || request.currency() == null || request.currency().isBlank()) {
             throw new BadRequestException("Plan name, price, billing cycle and currency are required.");
         }
         Tenant tenant = tenantRepository.findById(tenantId)
@@ -31,7 +30,7 @@ public class PlanService {
         Plan plan = new Plan();
         plan.setPlanName(request.planName().trim());
         plan.setPrice(request.price());
-        plan.setBillingCycle(request.billingCycle().trim());
+        plan.setBillingCycle(request.billingCycle());
         plan.setCurrency(request.currency().trim());
         plan.setTenant(tenant);
         return planRepository.save(plan);

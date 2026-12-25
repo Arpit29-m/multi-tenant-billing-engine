@@ -33,58 +33,23 @@ public class BillingScheduler {
     private InvoiceRepository invoiceRepository;
 
     @Autowired
-    private InvoiceService invoiceService;
+    private com.nitj.billing.service.BillingService billingService;
 
-    @Autowired
-    private UsageService usageService;
     @Autowired
     private KafkaTemplate<String, InvoiceOverdueEvent> kafkaTemplate;
 
     @Scheduled(cron = "0 0 0 * * ?")
-    @Transactional
+    @Scheduled(cron = "0 0 0 * * ?")
     public void processDailySubscriptionBilling() {
         System.out.println("[CRON WORKER] Running automated billing cycle...");
-        List<Subscription> allSubscriptions = subscriptionRepository.findAll();
         LocalDateTime now = LocalDateTime.now();
-        for (Subscription sub : allSubscriptions) {
-            if (sub.getStatus() == SubscriptionStatus.ACTIVE &&
-                    sub.getNextBillingDate() != null &&
-                    sub.getNextBillingDate().isBefore(now)) {
-                try {
-                    LocalDateTime periodStart = sub.getStartDate();
-                    LocalDateTime periodEnd = sub.getNextBillingDate();
-                    String flatDescription = sub.getPlan().getPlanName() + " - Base Subscription Fee";
-                    BigDecimal flatPrice = sub.getPlan().getPrice();
-                    Invoice consolidatedInvoice = invoiceService.generateInvoice(
-                            sub.getTenant().getId(),
-                            sub.getCustomer().getId(),
-                            flatDescription,
-                            flatPrice
-                    );
-                    String metricName = "API_CALLS";
-                    BigDecimal totalUnitsUsed = usageService.getUsageSum(sub.getId(), metricName, periodStart, periodEnd);
-                    if (totalUnitsUsed != null && totalUnitsUsed.compareTo(BigDecimal.ZERO) > 0) {
-                        BigDecimal meteredRatePerUnit = new BigDecimal("0.10");
-                        BigDecimal dynamicCalculatedCharge = totalUnitsUsed.multiply(meteredRatePerUnit);
-                        InvoiceLineItem meteredRow = new InvoiceLineItem();
-                        meteredRow.setDescription("Metered Overage: " + totalUnitsUsed.toBigInteger() + " " + metricName + " invocations");
-                        meteredRow.setAmount(dynamicCalculatedCharge);
-                        consolidatedInvoice.addLineItem(meteredRow);
-                        BigDecimal updatedTotalSum = consolidatedInvoice.getLineItems().stream()
-                                .map(InvoiceLineItem::getAmount)
-                                .reduce(BigDecimal.ZERO, BigDecimal::add);
-                        consolidatedInvoice.setTotalAmount(updatedTotalSum);
-                    }
-                    if ("ANNUAL".equalsIgnoreCase(sub.getPlan().getBillingCycle())) {
-                        sub.setNextBillingDate(sub.getNextBillingDate().plusYears(1));
-                    } else {
-                        sub.setNextBillingDate(sub.getNextBillingDate().plusMonths(1));
-                    }
-                    subscriptionRepository.save(sub);
-                    System.out.println("[CRON WORKER] Successfully processed contract ID: " + sub.getId());
-                } catch (Exception e) {
-                    System.err.println("[CRON WORKER ERROR] Sub ID: " + sub.getId() + " - " + e.getMessage());
+        for (Long id : subscriptionRepository.findDueIds(SubscriptionStatus.ACTIVE, now)) {
+            try {
+                if (billingService.billSubscription(id, now)) {
+                    System.out.println("[CRON WORKER] Successfully processed contract ID: " + id);
                 }
+            } catch (Exception e) {
+                System.err.println("[CRON WORKER ERROR] Sub ID: " + id + " - " + e.getMessage());
             }
         }
     }

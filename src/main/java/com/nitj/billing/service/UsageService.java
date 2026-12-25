@@ -21,12 +21,10 @@ public class UsageService {
     private SubscriptionRepository subscriptionRepository;
     @Transactional
     public UsageEvent recordUsage(Long tenantId, Long customerId, String metricName, BigDecimal quantity){
-        Subscription activeSubscription = subscriptionRepository.findAll().stream()
-                .filter(sub -> sub.getTenant().getId().equals(tenantId) &&
-                        sub.getCustomer().getId().equals(customerId) &&
-                        sub.getStatus() == SubscriptionStatus.ACTIVE)
-                .findFirst()
-                .orElseThrow(() -> new NotFoundException("No active subscription contract found for this customer. Cannot ingest usage."));
+        Subscription activeSubscription = subscriptionRepository
+                .findByTenantIdAndCustomerIdAndStatus(tenantId, customerId, SubscriptionStatus.ACTIVE)
+                .orElseThrow(() -> new NotFoundException(
+                        "No active subscription contract found for this customer. Cannot ingest usage."));
         UsageEvent event = new UsageEvent();
         event.setSubscription(activeSubscription);
         event.setMetricName(metricName);

@@ -12,7 +12,7 @@ public interface UsageEventRepository extends JpaRepository<UsageEvent,Long> {
     @Query("SELECT COALESCE(SUM(u.quantity), 0.0) FROM UsageEvent u " +
             "WHERE u.subscription.id = :subscriptionId " +
             "AND u.metricName = :metricName " +
-            "AND u.timestamp BETWEEN :startDate AND :endDate")
+            "AND u.timestamp >= :startDate AND u.timestamp < :endDate")
     BigDecimal getAccumulatedUsage(
             @Param("subscriptionId") Long subscriptionId,
             @Param("metricName") String metricName,

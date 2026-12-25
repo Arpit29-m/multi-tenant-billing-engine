@@ -17,8 +17,9 @@ public class Plan {
     private String planName;
     @Column(nullable = false,precision = 12,scale = 4)
     private BigDecimal price;
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String billingCycle;
+    private com.nitj.billing.enums.BillingCycle billingCycle;
     @Column(nullable = false)
     private String currency;
     @com.fasterxml.jackson.annotation.JsonIgnore
@@ -41,8 +42,8 @@ public class Plan {
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
 
-    public String getBillingCycle() { return billingCycle; }
-    public void setBillingCycle(String billingCycle) { this.billingCycle = billingCycle; }
+    public com.nitj.billing.enums.BillingCycle getBillingCycle() { return billingCycle; }
+    public void setBillingCycle(com.nitj.billing.enums.BillingCycle billingCycle) { this.billingCycle = billingCycle; }
 
     public String getCurrency() { return currency; }
     public void setCurrency(String currency) { this.currency = currency; }

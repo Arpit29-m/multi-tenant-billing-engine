@@ -12,6 +12,7 @@ import com.nitj.billing.repository.PlanRepository;
 import com.nitj.billing.repository.SubscriptionRepository;
 import com.nitj.billing.repository.TenantRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -46,12 +47,12 @@ public class SubscriptionService {
 
         LocalDateTime now = LocalDateTime.now();
         subscription.setStartDate(now);
-        if ("ANNUAL".equalsIgnoreCase(plan.getBillingCycle())) {
-            subscription.setNextBillingDate(now.plusYears(1));
-        } else{
-            subscription.setNextBillingDate(now.plusMonths(1));
+        subscription.setNextBillingDate(plan.getBillingCycle().advance(now));
+        try {
+            return subscriptionRepository.saveAndFlush(subscription);
+        } catch (DataIntegrityViolationException e) {
+            throw new ConflictException("Customer already has an ACTIVE subscription.");
         }
-        return subscriptionRepository.save(subscription);
     }
     public List<Subscription> getSubscriptionsByTenant(Long tenantId) {
         return subscriptionRepository.findByTenantId(tenantId);
