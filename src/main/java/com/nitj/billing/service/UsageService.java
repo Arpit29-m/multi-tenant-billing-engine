@@ -1,6 +1,7 @@
 package com.nitj.billing.service;
 
 import com.nitj.billing.enums.SubscriptionStatus;
+import com.nitj.billing.exception.NotFoundException;
 import com.nitj.billing.model.Subscription;
 import com.nitj.billing.model.UsageEvent;
 import com.nitj.billing.repository.SubscriptionRepository;
@@ -25,8 +26,7 @@ public class UsageService {
                         sub.getCustomer().getId().equals(customerId) &&
                         sub.getStatus() == SubscriptionStatus.ACTIVE)
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("No active subscription contract found for this customer. Cannot ingest usage."));
-        // 2. Map and drop the usage record into our engine
+                .orElseThrow(() -> new NotFoundException("No active subscription contract found for this customer. Cannot ingest usage."));
         UsageEvent event = new UsageEvent();
         event.setSubscription(activeSubscription);
         event.setMetricName(metricName);

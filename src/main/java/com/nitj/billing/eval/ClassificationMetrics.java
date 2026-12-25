@@ -5,6 +5,7 @@ public record ClassificationMetrics(long tp, long fp, long fn, long tn) {
         if (tp < 0 || fp < 0 || fn < 0 || tn < 0) {
             throw new IllegalArgumentException("Counts must be non-negative");
         }
+
     }
     public static ClassificationMetrics from(boolean[] actual, boolean[] predicted) {
         if (actual == null || predicted == null || actual.length != predicted.length) {

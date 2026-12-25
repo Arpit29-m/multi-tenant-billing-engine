@@ -1,6 +1,9 @@
 package com.nitj.billing.service;
 
 import com.nitj.billing.dto.CustomerCreateRequest;
+import com.nitj.billing.exception.BadRequestException;
+import com.nitj.billing.exception.ConflictException;
+import com.nitj.billing.exception.NotFoundException;
 import com.nitj.billing.model.Customer;
 import com.nitj.billing.model.Tenant;
 import com.nitj.billing.repository.CustomerRepository;
@@ -19,13 +22,13 @@ public class CustomerService {
 
     public Customer createCustomer(Long tenantId, CustomerCreateRequest request) {
         if (request == null || isBlank(request.name()) || isBlank(request.email())) {
-            throw new RuntimeException("Customer name and email are required.");
+            throw new BadRequestException("Customer name and email are required.");
         }
         Tenant tenant = tenantRepository.findById(tenantId)
-                .orElseThrow(() -> new RuntimeException("Cannot register customer. Tenant with ID " + tenantId + " not found."));
+                .orElseThrow(() -> new NotFoundException("Cannot register customer. Tenant with ID " + tenantId + " not found."));
         String email = request.email().trim();
         if (customerRepository.existsByEmailAndTenantId(email, tenantId)) {
-            throw new RuntimeException("A customer with email '" + email + "' is already registered under this business!");
+            throw new ConflictException("A customer with email '" + email + "' is already registered under this business!");
         }
         Customer customer = new Customer();
         customer.setName(request.name().trim());

@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Optional;
 
 @SecurityRequirements
-@CrossOrigin
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {

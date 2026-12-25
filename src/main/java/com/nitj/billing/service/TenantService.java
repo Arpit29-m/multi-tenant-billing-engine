@@ -1,6 +1,8 @@
 package com.nitj.billing.service;
 
 import com.nitj.billing.dto.TenantOnboardRequest;
+import com.nitj.billing.exception.BadRequestException;
+import com.nitj.billing.exception.ConflictException;
 import com.nitj.billing.model.Tenant;
 import com.nitj.billing.repository.TenantRepository;
 import jakarta.annotation.PostConstruct;
@@ -31,21 +33,21 @@ public class TenantService {
 
     public Tenant onboardTenant(TenantOnboardRequest request) {
         if (request == null || isBlank(request.companyName()) || isBlank(request.adminEmail())) {
-            throw new RuntimeException("Company name and admin email are required.");
+            throw new BadRequestException("Company name and admin email are required.");
         }
         String password = request.password();
         if (password == null || password.length() < MIN_PASSWORD_LENGTH
                 || password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            throw new RuntimeException("Password must be at least " + MIN_PASSWORD_LENGTH
+            throw new BadRequestException("Password must be at least " + MIN_PASSWORD_LENGTH
                     + " characters and at most " + MAX_PASSWORD_BYTES + " bytes.");
         }
         String email = request.adminEmail().trim().toLowerCase(Locale.ROOT);
         String company = request.companyName().trim();
         if (tenantRepository.existsByAdminEmailIgnoreCase(email)) {
-            throw new RuntimeException("A business with this email is already registered!");
+            throw new ConflictException("A business with this email is already registered!");
         }
         if (tenantRepository.existsByCompanyNameIgnoreCase(company)) {
-            throw new RuntimeException("A business with this company name is already registered!");
+            throw new ConflictException("A business with this company name is already registered!");
         }
         Tenant tenant = new Tenant();
         tenant.setCompanyName(company);

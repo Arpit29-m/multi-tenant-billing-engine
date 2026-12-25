@@ -1,6 +1,7 @@
 package com.nitj.billing.service;
 
 import com.nitj.billing.enums.InvoiceStatus;
+import com.nitj.billing.exception.NotFoundException;
 import com.nitj.billing.model.Customer;
 import com.nitj.billing.model.Invoice;
 import com.nitj.billing.model.InvoiceLineItem;
@@ -28,10 +29,10 @@ public class InvoiceService {
     @Transactional
     public Invoice generateInvoice(Long tenantId, Long customerId, String description, BigDecimal amount){
         Tenant tenant = tenantRepository.findById(tenantId)
-                .orElseThrow(() -> new RuntimeException("Tenant with ID " + tenantId + " not found."));
+                .orElseThrow(() -> new NotFoundException("Tenant with ID " + tenantId + " not found."));
 
         Customer customer = customerRepository.findByIdAndTenantId(customerId, tenantId)
-                .orElseThrow(() -> new RuntimeException("Customer with ID " + customerId + " not found."));
+                .orElseThrow(() -> new NotFoundException("Customer with ID " + customerId + " not found."));
 
         Invoice invoice = new Invoice();
         invoice.setTenant(tenant);

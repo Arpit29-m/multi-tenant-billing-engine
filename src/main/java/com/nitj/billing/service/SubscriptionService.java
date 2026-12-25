@@ -1,6 +1,8 @@
 package com.nitj.billing.service;
 
 import com.nitj.billing.enums.SubscriptionStatus;
+import com.nitj.billing.exception.ConflictException;
+import com.nitj.billing.exception.NotFoundException;
 import com.nitj.billing.model.Customer;
 import com.nitj.billing.model.Plan;
 import com.nitj.billing.model.Subscription;
@@ -27,14 +29,14 @@ public class SubscriptionService {
     private PlanRepository planRepository;
     public Subscription createSubscription(Long tenantId,Long customerId,Long planId){
         Tenant tenant = tenantRepository.findById(tenantId)
-                .orElseThrow(() -> new RuntimeException("Tenant with ID " + tenantId + " not found."));
+                .orElseThrow(() -> new NotFoundException("Tenant with ID " + tenantId + " not found."));
         Customer customer = customerRepository.findByIdAndTenantId(customerId, tenantId)
-                .orElseThrow(() -> new RuntimeException("Customer with ID " + customerId + " not found."));
+                .orElseThrow(() -> new NotFoundException("Customer with ID " + customerId + " not found."));
         Plan plan = planRepository.findByIdAndTenantId(planId, tenantId)
-                .orElseThrow(() -> new RuntimeException("Plan with ID " + planId + " not found."));
+                .orElseThrow(() -> new NotFoundException("Plan with ID " + planId + " not found."));
         subscriptionRepository.findByCustomerIdAndStatus(customerId, SubscriptionStatus.ACTIVE)
                 .ifPresent(s -> {
-                    throw new RuntimeException("Customer already has an ACTIVE subscription (ID: " + s.getId() + "). Cancel or upgrade it first.");
+                    throw new ConflictException("Customer already has an ACTIVE subscription (ID: " + s.getId() + "). Cancel or upgrade it first.");
                 });
         Subscription subscription = new Subscription();
         subscription.setTenant(tenant);

@@ -4,6 +4,7 @@ import com.nitj.billing.dto.PlanCreateRequest;
 import com.nitj.billing.model.Plan;
 import com.nitj.billing.security.TenantPrincipal;
 import com.nitj.billing.service.PlanService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,7 +13,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@CrossOrigin
 @RestController
 @RequestMapping("/api/tenants/{tenantId}/plans")
 public class PlanController {
@@ -21,7 +21,7 @@ public class PlanController {
 
     @PostMapping
     public ResponseEntity<Plan> createNewPlan(@AuthenticationPrincipal TenantPrincipal principal,
-                                              @RequestBody PlanCreateRequest request) {
+                                              @Valid @RequestBody PlanCreateRequest request) {
         return new ResponseEntity<>(planService.createPlan(principal.tenantId(), request), HttpStatus.CREATED);
     }
 

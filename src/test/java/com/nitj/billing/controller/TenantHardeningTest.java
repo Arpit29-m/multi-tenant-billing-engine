@@ -32,7 +32,7 @@ class TenantHardeningTest {
         String company = "Acme-" + tag();
         assertEquals(201, onboard(company, tag() + "@one.example").getStatus());
         MockHttpServletResponse second = onboard(company, tag() + "@two.example");
-        assertEquals(400, second.getStatus());
+        assertEquals(409, second.getStatus());
         String body = second.getContentAsString().toLowerCase();
         assertTrue(body.contains("already registered"), body);
         assertFalse(body.contains("constraint") || body.contains("sql") || body.contains("duplicate key"), body);
@@ -41,7 +41,7 @@ class TenantHardeningTest {
     void duplicateCompanyNameIgnoringCaseIsRejected() throws Exception {
         String company = "Acme-" + tag();
         assertEquals(201, onboard(company, tag() + "@one.example").getStatus());
-        assertEquals(400, onboard(company.toUpperCase(), tag() + "@two.example").getStatus());
+        assertEquals(409, onboard(company.toUpperCase(), tag() + "@two.example").getStatus());
     }
     @Test
     void missingTokenIs401() throws Exception {

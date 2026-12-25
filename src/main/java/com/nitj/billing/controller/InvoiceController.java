@@ -6,6 +6,10 @@ import com.nitj.billing.model.Invoice;
 import com.nitj.billing.security.TenantPrincipal;
 import com.nitj.billing.service.IdempotencyService;
 import com.nitj.billing.service.InvoiceService;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -18,7 +22,6 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/api/tenants/{tenantId}/invoices")
 public class InvoiceController {
     @Autowired
@@ -32,8 +35,8 @@ public class InvoiceController {
     public ResponseEntity<?> createManualInvoice(
             @AuthenticationPrincipal TenantPrincipal principal,
             @RequestParam Long customerId,
-            @RequestParam String description,
-            @RequestParam BigDecimal amount,
+            @RequestParam @NotBlank @Size(max = 255) String description,
+            @RequestParam @Positive @Digits(integer = 8, fraction = 4) BigDecimal amount,
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
         Long tenantId = principal.tenantId();
         if (idempotencyKey != null && !idempotencyKey.trim().isEmpty()) {
