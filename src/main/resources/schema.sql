@@ -5,3 +5,4 @@ CREATE UNIQUE INDEX IF NOT EXISTS uk_invoice_subscription_period ON invoices (su
 CREATE INDEX IF NOT EXISTS idx_usage_sub_metric_ts ON usage_events (subscription_id, metric_name, "timestamp");
 ALTER TABLE invoices DROP CONSTRAINT IF EXISTS invoices_status_check;
 ALTER TABLE invoices ADD CONSTRAINT invoices_status_check CHECK (status IN ('PENDING', 'PAID', 'CANCELLED', 'OVERDUE'));
+ALTER TABLE invoice_line_items ALTER COLUMN amount TYPE numeric(12,4);

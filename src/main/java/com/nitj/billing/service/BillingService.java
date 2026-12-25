@@ -45,15 +45,19 @@ public class BillingService {
                 sub.getPlan().getPlanName() + " - Base Subscription Fee", sub.getPlan().getPrice());
         invoice.setBillingPeriod(subscriptionId, periodStart, periodEnd);
 
-        BigDecimal units = usageService.getUsageSum(subscriptionId, METRIC, periodStart, periodEnd);
-        if (units != null && units.signum() > 0) {
+        sub.getPlan().effectiveRates().forEach((metric, rate) -> {
+            BigDecimal units = usageService.getUsageSum(subscriptionId, metric, periodStart, periodEnd);
+            if (units == null || units.signum() <= 0) {
+                return;
+            }
+            BigDecimal charge = units.multiply(rate).setScale(4, java.math.RoundingMode.HALF_UP);
             InvoiceLineItem metered = new InvoiceLineItem();
-            metered.setDescription("Metered Overage: " + units.stripTrailingZeros().toPlainString()
-                    + " " + METRIC + " invocations");
-            metered.setAmount(units.multiply(RATE));
+            metered.setDescription("Metered usage: " + units.stripTrailingZeros().toPlainString() + " " + metric
+                    + " @ " + rate.stripTrailingZeros().toPlainString());
+            metered.setAmount(charge);
             invoice.addLineItem(metered);
-            invoice.setTotalAmount(invoice.getTotalAmount().add(metered.getAmount()));
-        }
+            invoice.setTotalAmount(invoice.getTotalAmount().add(charge));
+        });
         sub.setNextBillingDate(cycle.advance(periodEnd));
         return true;
     }

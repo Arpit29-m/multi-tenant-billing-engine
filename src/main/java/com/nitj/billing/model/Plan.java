@@ -29,6 +29,7 @@ public class Plan {
 
     private LocalDateTime createdAt;
 
+
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
@@ -53,6 +54,23 @@ public class Plan {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    private static final java.util.Map<String, BigDecimal> DEFAULT_RATES =
+            java.util.Map.of("API_CALLS", new BigDecimal("0.10"));
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "plan_metric_rates", joinColumns = @JoinColumn(name = "plan_id"))
+    @MapKeyColumn(name = "metric_name")
+    @Column(name = "rate", nullable = false, precision = 12, scale = 4)
+    private java.util.Map<String, BigDecimal> metricRates = new java.util.HashMap<>();
+
+    public java.util.Map<String, BigDecimal> getMetricRates() { return metricRates; }
+
+    public java.util.Map<String, BigDecimal> effectiveRates() {
+        java.util.Map<String, BigDecimal> rates = new java.util.TreeMap<>(DEFAULT_RATES);
+        rates.putAll(metricRates);
+        return rates;
+    }
 }
 
 

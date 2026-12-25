@@ -33,6 +33,9 @@ public class PlanService {
         plan.setBillingCycle(request.billingCycle());
         plan.setCurrency(request.currency().trim());
         plan.setTenant(tenant);
+        if (request.metricRates() != null) {
+            request.metricRates().forEach((metric, rate) -> plan.getMetricRates().put(metric.trim(), rate));
+        }
         return planRepository.save(plan);
     }
 

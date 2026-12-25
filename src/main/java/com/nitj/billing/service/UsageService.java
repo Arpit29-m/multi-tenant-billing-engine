@@ -25,6 +25,9 @@ public class UsageService {
                 .findByTenantIdAndCustomerIdAndStatus(tenantId, customerId, SubscriptionStatus.ACTIVE)
                 .orElseThrow(() -> new NotFoundException(
                         "No active subscription contract found for this customer. Cannot ingest usage."));
+        if (!activeSubscription.getPlan().effectiveRates().containsKey(metricName)) {
+            throw new com.nitj.billing.exception.BadRequestException("The plan has no rate for this metric.");
+        }
         UsageEvent event = new UsageEvent();
         event.setSubscription(activeSubscription);
         event.setMetricName(metricName);

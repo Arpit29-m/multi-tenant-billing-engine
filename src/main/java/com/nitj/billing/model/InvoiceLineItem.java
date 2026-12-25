@@ -20,7 +20,7 @@ public class InvoiceLineItem {
     @Column(nullable = false)
     private String description;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 12, scale = 4)
     private BigDecimal amount;
 
 
