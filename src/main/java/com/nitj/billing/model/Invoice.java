@@ -19,11 +19,11 @@ public class Invoice{
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "invoices", "subscriptions"})
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Customer customer;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tenant_id", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "invoices", "subscriptions"})
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Tenant tenant;
 
     @Enumerated(EnumType.STRING)
@@ -32,7 +32,7 @@ public class Invoice{
 
     @Column(nullable = false,precision = 12,scale = 4)
     private BigDecimal totalAmount;
-
+    // API field "issueDate" is stored as "created_at"; renaming the column needs a data migration
     @Column(name="created_at",nullable = false)
     private LocalDateTime issueDate;
 
